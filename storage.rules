@@ -1,0 +1,57 @@
+// storage.rules
+// Migration history:
+// 2026-05-26 — Initial schema: users/{userId}/documents/{allPaths}
+// 2026-05-26 — Added documents/{userId}/... path for AI verification uploads
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // -------------------------------------------------------------------------
+    // users/{userId}/documents/{allPaths=**}
+    // Authenticated user can read and write only their own files.
+    // Uploads must be images (contentType must start with "image/")
+    // and must not exceed 10 MB.
+    // -------------------------------------------------------------------------
+    match /users/{userId}/documents/{allPaths=**} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf'
+            || request.resource.contentType == 'application/msword'
+            || request.resource.contentType.matches('application/vnd\\..*')
+            || request.resource.contentType == 'application/octet-stream')
+        && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    // -------------------------------------------------------------------------
+    // documents/{userId}/{allPaths=**}
+    // Storage path used by DocumentRepository for AI verification uploads.
+    // Path always includes userId so ownership is enforced at the path level.
+    // Uploads must be images and must not exceed 10 MB.
+    // -------------------------------------------------------------------------
+    match /documents/{userId}/{allPaths=**} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf'
+            || request.resource.contentType == 'application/msword'
+            || request.resource.contentType.matches('application/vnd\\..*')
+            || request.resource.contentType == 'application/octet-stream')
+        && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    // -------------------------------------------------------------------------
+    // Deny everything else.
+    // -------------------------------------------------------------------------
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

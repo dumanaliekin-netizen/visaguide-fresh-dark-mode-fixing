@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "608785457926",
+    "project_id": "visaguide-dev",
+    "storage_bucket": "visaguide-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608785457926:android:0de94888c14f0af0cc3487",
+        "android_client_info": {
+          "package_name": "com.visaguide"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBc9mKeknjvqpmQb-iMTCFZoneCIDVTvMY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608785457926:android:f3cf9dfd454740bacc3487",
+        "android_client_info": {
+          "package_name": "com.visaguide.visaguide"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBc9mKeknjvqpmQb-iMTCFZoneCIDVTvMY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

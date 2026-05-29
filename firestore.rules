@@ -1,0 +1,72 @@
+// firestore.rules
+// Migration history:
+// 2026-05-26 — Initial schema: users, applications, documents, verifications
+// 2026-05-26 — Added submissions subcollection under applications; added verificationResult field to DocumentSubmission model
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // users/{userId}
+    // Authenticated user can read and write their own profile document only.
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+
+      // -----------------------------------------------------------------------
+      // users/{userId}/applications/{applicationId}
+      // User can create, read, update, and delete their own applications.
+      // -----------------------------------------------------------------------
+      match /applications/{applicationId} {
+        allow read, update, delete: if request.auth != null
+          && request.auth.uid == userId;
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.userId == userId;
+
+        // ---------------------------------------------------------------------
+        // users/{userId}/applications/{applicationId}/documents/{documentId}
+        // User can create, read, update, and delete their own document
+        // submissions.
+        // ---------------------------------------------------------------------
+        match /documents/{documentId} {
+          allow read, write: if request.auth != null
+            && request.auth.uid == userId;
+        }
+
+        // ---------------------------------------------------------------------
+        // users/{userId}/applications/{applicationId}/submissions/{docId}
+        // User can read and write their own document submissions.
+        // The Cloud Function watches for status == 'pendingVerification' and
+        // writes the verificationResult field via the admin SDK (bypasses rules).
+        // ---------------------------------------------------------------------
+        match /submissions/{docId} {
+          allow read, write: if request.auth != null
+            && request.auth.uid == userId;
+        }
+
+        // ---------------------------------------------------------------------
+        // users/{userId}/applications/{applicationId}/verifications/{verificationId}
+        // User can only READ verification results.
+        // Cloud Functions (admin SDK) have unrestricted write access and bypass
+        // these rules, so no write rule is needed here for them.
+        // Direct client writes are explicitly denied.
+        // ---------------------------------------------------------------------
+        match /verifications/{verificationId} {
+          allow read: if request.auth != null
+            && request.auth.uid == userId;
+          allow write: if false;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Deny everything else.
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
