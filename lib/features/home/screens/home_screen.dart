@@ -11,6 +11,7 @@ import 'package:visaguide/features/application/providers/document_provider.dart'
 import 'package:visaguide/features/auth/providers/auth_provider.dart';
 import 'package:visaguide/features/home/providers/home_provider.dart';
 import 'package:visaguide/shared/providers/language_provider.dart';
+import 'package:visaguide/shared/services/notification_service.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -318,7 +319,7 @@ class _VisaTypeSectionState extends ConsumerState<_VisaTypeSection> {
                     'assets/images/visa_schengen.png',
                     fit: BoxFit.cover,
                   ),
-                  accentColor: const Color(0xFF1565C0),
+                  accentColor: AppColors.primary,
                   name: tr.t('visa_schengen'),
                   subtitle: tr.t('visa_schengen_subtitle'),
                   isLoading: false,
@@ -329,7 +330,7 @@ class _VisaTypeSectionState extends ConsumerState<_VisaTypeSection> {
                     'assets/images/visa_us_b1b2.png',
                     fit: BoxFit.cover,
                   ),
-                  accentColor: const Color(0xFF00897B),
+                  accentColor: AppColors.secondary,
                   name: tr.t('visa_us_b1b2'),
                   subtitle: tr.t('visa_us_b1b2_subtitle'),
                   isLoading: _loadingVisaTypeId == 'us_b1b2',
@@ -550,7 +551,7 @@ class _MyApplicationSection extends StatelessWidget {
               return Column(
                 children: [
                   SizedBox(
-                    height: apps.length == 1 ? null : 180,
+                    height: apps.length == 1 ? null : 210,
                     child: apps.length == 1
                         ? _ApplicationCard(app: apps.first, tr: tr, lang: lang)
                         : PageView.builder(
@@ -680,7 +681,7 @@ class _EmptyApplicationCard extends StatelessWidget {
   }
 }
 
-class _ApplicationCard extends StatelessWidget {
+class _ApplicationCard extends ConsumerWidget {
   const _ApplicationCard({required this.app, required this.tr, required this.lang});
 
   final Application app;
@@ -705,7 +706,7 @@ class _ApplicationCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final completed =
         app.documentChecklist.values.where((v) => v).length;
     final total = app.documentChecklist.length;
@@ -800,9 +801,122 @@ class _ApplicationCard extends StatelessWidget {
                 ),
                 textAlign: TextAlign.start,
               ),
+              const SizedBox(height: AppSpacing.xs),
+              if (app.appointmentDate != null)
+                _AppointmentBadge(
+                  appointmentDate: app.appointmentDate!,
+                  tr: tr,
+                )
+              else
+                _AddAppointmentPrompt(app: app, tr: tr, ref: ref),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AppointmentBadge extends StatelessWidget {
+  const _AppointmentBadge({
+    required this.appointmentDate,
+    required this.tr,
+  });
+
+  final DateTime appointmentDate;
+  final Map<String, String> tr;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final daysUntil = appointmentDate.difference(today).inDays;
+
+    final Color color;
+    final String label;
+
+    if (daysUntil < 0) {
+      color = AppColors.textHint;
+      label = tr.t('appointment_passed');
+    } else if (daysUntil == 1) {
+      color = AppColors.error;
+      label = '⚠️ ${tr.t('appointment_one_day_remaining')}';
+    } else if (daysUntil <= 7) {
+      color = AppColors.error;
+      label = '⚠️ ${tr.t('appointment_days_remaining').replaceAll('{n}', daysUntil.toString())}';
+    } else if (daysUntil <= 30) {
+      color = AppColors.warning;
+      label = tr.t('appointment_days_remaining').replaceAll('{n}', daysUntil.toString());
+    } else {
+      color = AppColors.success;
+      label = tr.t('appointment_days_remaining').replaceAll('{n}', daysUntil.toString());
+    }
+
+    return Row(
+      children: [
+        Icon(Icons.event_rounded, size: 14, color: color),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 11,
+              fontWeight: daysUntil >= 0 && daysUntil <= 7
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+              color: color,
+            ),
+            textAlign: TextAlign.start,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddAppointmentPrompt extends StatelessWidget {
+  const _AddAppointmentPrompt({
+    required this.app,
+    required this.tr,
+    required this.ref,
+  });
+
+  final Application app;
+  final Map<String, String> tr;
+  final WidgetRef ref;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: DateTime.now().add(const Duration(days: 30)),
+          firstDate: DateTime.now(),
+          lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+        );
+        if (picked != null) {
+          await ref
+              .read(appointmentDateUpdaterProvider.notifier)
+              .setDate(app.id, picked);
+          NotificationService.scheduleAppointmentReminders(
+            app.id,
+            picked,
+            app.documentChecklist.values.where((v) => !v).length,
+          );
+        }
+      },
+      child: Text(
+        tr.t('appointment_add_date_prompt'),
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 11,
+          fontStyle: FontStyle.italic,
+          color: AppColors.textHint,
+        ),
+        textAlign: TextAlign.start,
       ),
     );
   }
@@ -1047,7 +1161,7 @@ class _DocItem extends StatelessWidget {
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
           boxShadow: [
             BoxShadow(
-              color: Color(0x0A000000),
+              color: AppColors.cardShadow,
               blurRadius: 6,
               offset: Offset(0, 1),
             ),
@@ -1162,7 +1276,7 @@ class _NeedHelpCTA extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1565C0), Color(0xFF1976D2)],
+          colors: [AppColors.primary, AppColors.primaryLight],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),

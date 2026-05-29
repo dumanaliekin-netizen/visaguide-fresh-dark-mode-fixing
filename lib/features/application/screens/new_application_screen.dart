@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:visaguide/core/theme/app_theme.dart';
 import 'package:visaguide/features/application/providers/application_provider.dart';
 import 'package:visaguide/shared/providers/language_provider.dart';
+import 'package:visaguide/shared/services/notification_service.dart';
 
 class NewApplicationScreen extends ConsumerStatefulWidget {
   const NewApplicationScreen({super.key});
@@ -16,13 +17,25 @@ class NewApplicationScreen extends ConsumerStatefulWidget {
 class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
   String? _loadingVisaTypeId;
 
-  Future<void> _createApplication(String visaTypeId) async {
+  Future<void> _createApplication(
+    String visaTypeId, {
+    DateTime? appointmentDate,
+  }) async {
     if (_loadingVisaTypeId != null) return;
     setState(() => _loadingVisaTypeId = visaTypeId);
     try {
       final app = await ref
           .read(applicationCreatorProvider.notifier)
-          .create(visaTypeId);
+          .create(visaTypeId, appointmentDate: appointmentDate);
+      if (appointmentDate != null && app.documentChecklist.isNotEmpty) {
+        final missingCount =
+            app.documentChecklist.values.where((v) => !v).length;
+        NotificationService.scheduleAppointmentReminders(
+          app.id,
+          appointmentDate,
+          missingCount,
+        );
+      }
       if (mounted) {
         context.push('/application/${app.id}');
       }
@@ -35,6 +48,123 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
     } finally {
       if (mounted) setState(() => _loadingVisaTypeId = null);
     }
+  }
+
+  Future<void> _askForAppointmentAndCreate(String visaTypeId) async {
+    final tr = ref.read(translationsProvider);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: false,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.lg),
+        ),
+      ),
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                decoration: const BoxDecoration(
+                  color: AppColors.shimmer,
+                  borderRadius:
+                      BorderRadius.all(Radius.circular(AppRadius.full)),
+                ),
+              ),
+              Text(
+                tr.t('appointment_do_you_have_date'),
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.surface,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.all(Radius.circular(AppRadius.md)),
+                    ),
+                    textStyle: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () async {
+                    Navigator.of(sheetContext).pop();
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now().add(const Duration(days: 30)),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now()
+                          .add(const Duration(days: 365 * 3)),
+                    );
+                    if (picked != null) {
+                      await _createApplication(
+                        visaTypeId,
+                        appointmentDate: picked,
+                      );
+                    }
+                  },
+                  child: Text(tr.t('appointment_yes_i_have')),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    side: const BorderSide(color: AppColors.shimmer),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.all(Radius.circular(AppRadius.md)),
+                    ),
+                    textStyle: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    _createApplication(visaTypeId);
+                  },
+                  child: Text(tr.t('appointment_skip_for_now')),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -51,14 +181,14 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
         children: [
           _SectionHeader(
             flagAsset: 'assets/images/flag_us.png',
-            label: 'United States',
+            label: tr.t('section_us'),
           ),
           _VisaTypeCard(
             title: tr.t('visa_us_b1b2'),
             subtitle: tr.t('visa_us_b1b2_subtitle'),
             flagAsset: 'assets/images/flag_us.png',
             isLoading: _loadingVisaTypeId == 'us_b1b2',
-            onTap: () => _createApplication('us_b1b2'),
+            onTap: () => _askForAppointmentAndCreate('us_b1b2'),
           ),
           const SizedBox(height: AppSpacing.sm),
           _VisaTypeCard(
@@ -66,24 +196,24 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
             subtitle: tr.t('visa_us_f1_subtitle'),
             flagAsset: 'assets/images/flag_us.png',
             isLoading: _loadingVisaTypeId == 'us_f1',
-            onTap: () => _createApplication('us_f1'),
+            onTap: () => _askForAppointmentAndCreate('us_f1'),
           ),
           const SizedBox(height: AppSpacing.lg),
           _SectionHeader(
             flagAsset: 'assets/images/flag_uk.png',
-            label: 'United Kingdom',
+            label: tr.t('section_uk'),
           ),
           _VisaTypeCard(
             title: tr.t('visa_uk_visitor'),
             subtitle: tr.t('visa_uk_visitor_subtitle'),
             flagAsset: 'assets/images/flag_uk.png',
             isLoading: _loadingVisaTypeId == 'uk_visitor',
-            onTap: () => _createApplication('uk_visitor'),
+            onTap: () => _askForAppointmentAndCreate('uk_visitor'),
           ),
           const SizedBox(height: AppSpacing.lg),
           _SectionHeader(
             flagAsset: 'assets/images/flag_eu.png',
-            label: 'Schengen Area',
+            label: tr.t('section_schengen'),
           ),
           _VisaTypeCard(
             title: tr.t('visa_schengen'),
@@ -158,7 +288,8 @@ class _VisaTypeCard extends StatelessWidget {
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm)),
+                borderRadius:
+                    const BorderRadius.all(Radius.circular(AppRadius.sm)),
                 child: Image.asset(
                   flagAsset,
                   width: 56,

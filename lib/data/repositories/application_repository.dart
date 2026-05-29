@@ -27,6 +27,7 @@ class ApplicationRepository {
     required String userId,
     required String visaTypeId,
     required Map<String, bool> documentChecklist,
+    DateTime? appointmentDate,
   }) async {
     final now = DateTime.now();
     final doc = await _applicationsRef(userId).add({
@@ -36,6 +37,8 @@ class ApplicationRepository {
       'createdAt': Timestamp.fromDate(now),
       'updatedAt': Timestamp.fromDate(now),
       'documentChecklist': documentChecklist,
+      if (appointmentDate != null)
+        'appointmentDate': Timestamp.fromDate(appointmentDate),
     });
     final snapshot = await doc.get();
     return Application.fromFirestore(snapshot);
@@ -45,6 +48,23 @@ class ApplicationRepository {
     await _applicationsRef(userId)
         .doc(application.id)
         .update(application.copyWith(updatedAt: DateTime.now()).toFirestore());
+  }
+
+  /// Sets or clears the appointment date for an application.
+  ///
+  /// Passing [date] as non-null writes the timestamp. Passing null removes
+  /// the field from the document entirely via [FieldValue.delete].
+  Future<void> updateAppointmentDate(
+    String userId,
+    String applicationId,
+    DateTime? date,
+  ) async {
+    final now = DateTime.now();
+    await _applicationsRef(userId).doc(applicationId).update({
+      'appointmentDate':
+          date != null ? Timestamp.fromDate(date) : FieldValue.delete(),
+      'updatedAt': Timestamp.fromDate(now),
+    });
   }
 
   Future<void> deleteApplication(String userId, String applicationId) async {

@@ -13,7 +13,10 @@ class ApplicationCreator extends AsyncNotifier<Application?> {
   @override
   FutureOr<Application?> build() => null;
 
-  Future<Application> create(String visaTypeId) async {
+  Future<Application> create(
+    String visaTypeId, {
+    DateTime? appointmentDate,
+  }) async {
     final user = ref.read(authStateProvider).valueOrNull;
     if (user == null) throw Exception('Not authenticated');
 
@@ -33,6 +36,7 @@ class ApplicationCreator extends AsyncNotifier<Application?> {
           userId: user.uid,
           visaTypeId: visaTypeId,
           documentChecklist: checklist,
+          appointmentDate: appointmentDate,
         );
     state = AsyncData(app);
     return app;
@@ -71,3 +75,33 @@ class ApplicationDeleter extends AsyncNotifier<void> {
 
 final applicationDeleterProvider =
     AsyncNotifierProvider<ApplicationDeleter, void>(ApplicationDeleter.new);
+
+/// Sets or clears the appointment date on an existing application.
+///
+/// Usage:
+///   // set a date
+///   await ref.read(appointmentDateUpdaterProvider.notifier).setDate(appId, someDate);
+///   // clear the date
+///   await ref.read(appointmentDateUpdaterProvider.notifier).setDate(appId, null);
+class AppointmentDateUpdater extends AsyncNotifier<void> {
+  @override
+  Future<void> build() async {}
+
+  Future<void> setDate(String appId, DateTime? date) async {
+    final user = ref.read(authStateProvider).valueOrNull;
+    if (user == null) throw Exception('Not authenticated');
+    state = const AsyncLoading();
+    try {
+      await ref
+          .read(applicationRepositoryProvider)
+          .updateAppointmentDate(user.uid, appId, date);
+      state = const AsyncData(null);
+    } catch (e, st) {
+      state = AsyncError(e, st);
+      rethrow;
+    }
+  }
+}
+
+final appointmentDateUpdaterProvider =
+    AsyncNotifierProvider<AppointmentDateUpdater, void>(AppointmentDateUpdater.new);

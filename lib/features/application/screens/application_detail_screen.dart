@@ -66,11 +66,6 @@ class ApplicationDetailScreen extends ConsumerWidget {
           _ => visaReq.nameTr,
         };
 
-        final requiredDocs =
-            visaReq.documents.where((d) => d.isRequired).toList();
-        final optionalDocs =
-            visaReq.documents.where((d) => !d.isRequired).toList();
-
         final submissions = submissionsAsync.whenData((s) => s).valueOrNull ?? {};
 
         final completedCount = visaReq.documents
@@ -82,6 +77,49 @@ class ApplicationDetailScreen extends ConsumerWidget {
         final totalCount = visaReq.documents.length;
         final progressFraction =
             totalCount > 0 ? completedCount / totalCount : 0.0;
+
+        // Appointment date & urgency computations
+        final appointmentDate = app.appointmentDate;
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final daysUntil = appointmentDate?.difference(today).inDays;
+
+        final verifiedCount = visaReq.documents
+            .where((d) => submissions[d.id]?.status == DocumentStatus.verified)
+            .length;
+        final unverifiedCount = totalCount - verifiedCount;
+
+        // Sorting helpers
+        final shouldSort =
+            daysUntil != null && daysUntil <= 30 && daysUntil >= 0;
+
+        DocumentStatus docStatus(String docId) =>
+            submissions[docId]?.status ?? DocumentStatus.pending;
+
+        int sortKey(DocumentRequirement d) {
+          final s = docStatus(d.id);
+          if (s == DocumentStatus.verified) return 2;
+          if (s == DocumentStatus.uploaded ||
+              s == DocumentStatus.pendingVerification) {
+            return 1;
+          }
+          return 0;
+        }
+
+        final requiredDocs =
+            visaReq.documents.where((d) => d.isRequired).toList();
+        final optionalDocs =
+            visaReq.documents.where((d) => !d.isRequired).toList();
+
+        final sortedRequired = shouldSort
+            ? (requiredDocs.toList()
+              ..sort((a, b) => sortKey(a).compareTo(sortKey(b))))
+            : requiredDocs;
+
+        final sortedOptional = shouldSort
+            ? (optionalDocs.toList()
+              ..sort((a, b) => sortKey(a).compareTo(sortKey(b))))
+            : optionalDocs;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -98,14 +136,22 @@ class ApplicationDetailScreen extends ConsumerWidget {
                   fraction: progressFraction,
                 ),
               ),
-              if (requiredDocs.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: _UrgencyBanner(
+                  daysUntil: daysUntil,
+                  unverifiedCount: unverifiedCount,
+                  totalCount: totalCount,
+                  tr: tr,
+                ),
+              ),
+              if (sortedRequired.isNotEmpty) ...[
                 SliverToBoxAdapter(
                   child: _SectionHeader(label: tr.t('documents_required')),
                 ),
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final doc = requiredDocs[index];
+                      final doc = sortedRequired[index];
                       return _DocumentTile(
                         doc: doc,
                         lang: lang,
@@ -114,18 +160,18 @@ class ApplicationDetailScreen extends ConsumerWidget {
                             .push('/application/$id/document/${doc.id}'),
                       );
                     },
-                    childCount: requiredDocs.length,
+                    childCount: sortedRequired.length,
                   ),
                 ),
               ],
-              if (optionalDocs.isNotEmpty) ...[
+              if (sortedOptional.isNotEmpty) ...[
                 SliverToBoxAdapter(
                   child: _SectionHeader(label: tr.t('documents_optional')),
                 ),
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final doc = optionalDocs[index];
+                      final doc = sortedOptional[index];
                       return _DocumentTile(
                         doc: doc,
                         lang: lang,
@@ -134,7 +180,7 @@ class ApplicationDetailScreen extends ConsumerWidget {
                             .push('/application/$id/document/${doc.id}'),
                       );
                     },
-                    childCount: optionalDocs.length,
+                    childCount: sortedOptional.length,
                   ),
                 ),
               ],
@@ -145,6 +191,104 @@ class ApplicationDetailScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _UrgencyBanner extends StatelessWidget {
+  const _UrgencyBanner({
+    required this.daysUntil,
+    required this.unverifiedCount,
+    required this.totalCount,
+    required this.tr,
+  });
+
+  final int? daysUntil;
+  final int unverifiedCount;
+  final int totalCount;
+  final Map<String, String> tr;
+
+  @override
+  Widget build(BuildContext context) {
+    // Rule 1: All docs verified
+    if (totalCount > 0 && unverifiedCount == 0) {
+      return _BannerContainer(
+        backgroundColor: AppColors.successBg,
+        iconColor: AppColors.success,
+        textColor: AppColors.success,
+        icon: Icons.check_circle_rounded,
+        label: tr.t('urgency_banner_ready'),
+      );
+    }
+
+    final days = daysUntil;
+
+    // Rule 2: Critical — appointment within 10 days with unverified docs
+    if (days != null && days <= 10 && days >= 0 && unverifiedCount > 0) {
+      return _BannerContainer(
+        backgroundColor: AppColors.errorBg,
+        iconColor: AppColors.error,
+        textColor: AppColors.error,
+        icon: Icons.warning_amber_rounded,
+        label: tr.t('urgency_banner_critical').replaceAll('{n}', unverifiedCount.toString()),
+      );
+    }
+
+    // Rule 3: Warning — appointment 11–30 days away
+    if (days != null && days > 10 && days <= 30) {
+      return _BannerContainer(
+        backgroundColor: AppColors.warning.withAlpha(26),
+        iconColor: AppColors.warning,
+        textColor: AppColors.warning,
+        icon: Icons.access_time_rounded,
+        label: tr.t('urgency_banner_warning').replaceAll('{n}', days.toString()),
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+}
+
+class _BannerContainer extends StatelessWidget {
+  const _BannerContainer({
+    required this.backgroundColor,
+    required this.iconColor,
+    required this.textColor,
+    required this.icon,
+    required this.label,
+  });
+
+  final Color backgroundColor;
+  final Color iconColor;
+  final Color textColor;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: backgroundColor,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: iconColor),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: textColor,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

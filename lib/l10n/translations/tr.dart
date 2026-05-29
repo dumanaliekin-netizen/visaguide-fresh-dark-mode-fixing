@@ -60,6 +60,9 @@ const Map<String, String> translationsTr = {
   'visa_us_f1_subtitle': 'Akademik eğitim programları',
   'visa_uk_visitor_subtitle': 'İngiltere\'ye kısa ziyaret',
   'visa_schengen_subtitle': '27 Avrupa ülkesi',
+  'section_us': 'Amerika Birleşik Devletleri',
+  'section_uk': 'Birleşik Krallık',
+  'section_schengen': 'Schengen Bölgesi',
 
   // Başvuru
   'documents_required': 'Zorunlu Belgeler',
@@ -187,4 +190,26 @@ const Map<String, String> translationsTr = {
   'requires_recent_login':
       'Güvenlik nedeniyle, hesabınızı silmeden önce lütfen çıkış yapıp tekrar giriş yapın.',
   'deleting': 'Siliniyor...',
+
+  // Randevu
+  'appointment_do_you_have_date': 'Randevu tarihiniz var mı?',
+  'appointment_yes_i_have': 'Evet, tarihim var',
+  'appointment_skip_for_now': 'Şimdilik atla',
+  'appointment_days_remaining': 'Randevuya {n} gün kaldı',
+  'appointment_one_day_remaining': 'Randevuya 1 gün kaldı',
+  'appointment_add_date_prompt': 'Randevu tarihi eklemek için dokun →',
+  'appointment_passed': 'Randevu tarihi geçti',
+  'appointment_date_set': 'Randevu: {date}',
+  'appointment_select_date': 'Randevu Tarihi Seçin',
+  'urgency_banner_critical':
+      '⚠️ Randevunuza 10 günden az kaldı. {n} doğrulanmamış belgeniz var.',
+  'urgency_banner_warning': 'Randevunuza {n} gün kaldı. Devam edin!',
+  'urgency_banner_ready': 'Tüm belgeler hazır! ✓',
+  'notification_30_days_body':
+      'Randevunuza 1 ay kaldı. Belgelerinizi hazırlamaya şimdi başlayın.',
+  'notification_14_days_body':
+      '{n} belge hâlâ eksik. Randevunuza 14 gün kaldı.',
+  'notification_7_days_title': 'Randevunuza 1 hafta kaldı — son kontrol!',
+  'notification_1_day_body':
+      'Randevunuz yarın. Tüm belgeleriniz hazır mı?',
 };

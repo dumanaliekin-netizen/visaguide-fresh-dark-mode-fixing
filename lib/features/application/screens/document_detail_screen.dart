@@ -339,14 +339,13 @@ class _DocumentActionsState extends ConsumerState<_DocumentActions> {
   Future<void> _viewDocument() async {
     final url = widget.submission.storageUrl;
     if (url == null) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => _DocumentViewerPage(
-          url: url,
-          storagePath: widget.submission.storagePath,
-          tr: widget.tr,
-        ),
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      pageBuilder: (dialogContext, _, __) => _DocumentViewerPage(
+        url: url,
+        storagePath: widget.submission.storagePath,
+        tr: widget.tr,
       ),
     );
   }

@@ -144,6 +144,66 @@ class NotificationService {
     }
   }
 
+  static Future<void> scheduleAppointmentReminders(
+    String applicationId,
+    DateTime appointmentDate,
+    int missingDocsCount,
+  ) async {
+    await cancelAppointmentReminders(applicationId);
+    final now = DateTime.now();
+    final base = _appointmentBaseId(applicationId);
+    final reminders = [
+      (
+        id: base + 0,
+        date: appointmentDate.subtract(const Duration(days: 30)),
+        title: 'VisaGuide Appointment',
+        body: 'Your appointment is in 1 month. Start preparing your documents now.',
+      ),
+      (
+        id: base + 1,
+        date: appointmentDate.subtract(const Duration(days: 14)),
+        title: 'VisaGuide Appointment',
+        body: missingDocsCount == 1
+            ? '1 document still missing. Your appointment is in 14 days.'
+            : '$missingDocsCount document(s) still missing. Your appointment is in 14 days.',
+      ),
+      (
+        id: base + 2,
+        date: appointmentDate.subtract(const Duration(days: 7)),
+        title: 'VisaGuide Appointment',
+        body: '1 week until your appointment — final check!',
+      ),
+      (
+        id: base + 3,
+        date: appointmentDate.subtract(const Duration(days: 1)),
+        title: 'VisaGuide Appointment',
+        body: 'Your appointment is tomorrow. Are all your documents ready?',
+      ),
+    ];
+    for (final reminder in reminders) {
+      if (reminder.date.isAfter(now)) {
+        await _plugin.zonedSchedule(
+          reminder.id,
+          reminder.title,
+          reminder.body,
+          tz.TZDateTime.from(reminder.date, tz.local),
+          _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          payload: 'appointment:$applicationId',
+        );
+      }
+    }
+  }
+
+  static Future<void> cancelAppointmentReminders(String applicationId) async {
+    final base = _appointmentBaseId(applicationId);
+    for (int i = 0; i < 4; i++) {
+      await _plugin.cancel(base + i);
+    }
+  }
+
   static Future<void> cancelAll() async {
     await _plugin.cancelAll();
   }
@@ -164,4 +224,7 @@ class NotificationService {
         return 'Visa';
     }
   }
+
+  static int _appointmentBaseId(String appId) =>
+      10000 + (appId.hashCode.abs() % 90000) * 4;
 }

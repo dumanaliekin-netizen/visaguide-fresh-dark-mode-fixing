@@ -60,6 +60,9 @@ const Map<String, String> translationsAr = {
   'visa_us_f1_subtitle': 'برامج الدراسة الأكاديمية',
   'visa_uk_visitor_subtitle': 'زيارات قصيرة للمملكة المتحدة',
   'visa_schengen_subtitle': '27 دولة أوروبية',
+  'section_us': 'الولايات المتحدة',
+  'section_uk': 'المملكة المتحدة',
+  'section_schengen': 'منطقة شنغن',
 
   // الطلب
   'documents_required': 'المستندات المطلوبة',
@@ -187,4 +190,26 @@ const Map<String, String> translationsAr = {
   'requires_recent_login':
       'للأمان، يرجى تسجيل الخروج وإعادة تسجيل الدخول قبل حذف حسابك.',
   'deleting': 'جارٍ الحذف...',
+
+  // الموعد
+  'appointment_do_you_have_date': 'هل لديك تاريخ موعد؟',
+  'appointment_yes_i_have': 'نعم، لديّ تاريخ',
+  'appointment_skip_for_now': 'تخطّ في الوقت الحالي',
+  'appointment_days_remaining': '{n} أيام حتى الموعد',
+  'appointment_one_day_remaining': 'يوم واحد حتى الموعد',
+  'appointment_add_date_prompt': 'انقر لإضافة تاريخ الموعد →',
+  'appointment_passed': 'تاريخ الموعد قد مضى',
+  'appointment_date_set': 'الموعد: {date}',
+  'appointment_select_date': 'اختر تاريخ الموعد',
+  'urgency_banner_critical':
+      '⚠️ أقل من 10 أيام حتى موعدك. لديك {n} مستند(ات) غير موثّقة.',
+  'urgency_banner_warning': 'موعدك بعد {n} أيام. واصل التقدم!',
+  'urgency_banner_ready': 'جميع المستندات جاهزة! ✓',
+  'notification_30_days_body':
+      'موعدك بعد شهر واحد. ابدأ الآن في إعداد مستنداتك.',
+  'notification_14_days_body':
+      '{n} مستند(ات) لا تزال مفقودة. موعدك بعد 14 يومًا.',
+  'notification_7_days_title': 'أسبوع واحد حتى موعدك — المراجعة الأخيرة!',
+  'notification_1_day_body':
+      'موعدك غدًا. هل جميع مستنداتك جاهزة؟',
 };

@@ -59,6 +59,9 @@ const Map<String, String> translationsEn = {
   'visa_us_f1_subtitle': 'Academic study programs',
   'visa_uk_visitor_subtitle': 'Short-stay visits to the UK',
   'visa_schengen_subtitle': '27 European countries',
+  'section_us': 'United States',
+  'section_uk': 'United Kingdom',
+  'section_schengen': 'Schengen Area',
 
   // Application
   'documents_required': 'Required Documents',
@@ -187,4 +190,26 @@ const Map<String, String> translationsEn = {
   'requires_recent_login':
       'For security, please sign out and sign back in before deleting your account.',
   'deleting': 'Deleting...',
+
+  // Appointment
+  'appointment_do_you_have_date': 'Do you have an appointment date?',
+  'appointment_yes_i_have': 'Yes, I have a date',
+  'appointment_skip_for_now': 'Skip for now',
+  'appointment_days_remaining': '{n} days until appointment',
+  'appointment_one_day_remaining': '1 day until appointment',
+  'appointment_add_date_prompt': 'Tap to add appointment date →',
+  'appointment_passed': 'Appointment date has passed',
+  'appointment_date_set': 'Appointment: {date}',
+  'appointment_select_date': 'Select Appointment Date',
+  'urgency_banner_critical':
+      '⚠️ Less than 10 days until your appointment. You have {n} unverified document(s).',
+  'urgency_banner_warning': 'Your appointment is in {n} days. Keep going!',
+  'urgency_banner_ready': 'All documents ready! ✓',
+  'notification_30_days_body':
+      'Your appointment is in 1 month. Start preparing your documents now.',
+  'notification_14_days_body':
+      '{n} document(s) still missing. Your appointment is in 14 days.',
+  'notification_7_days_title': '1 week until your appointment — final check!',
+  'notification_1_day_body':
+      'Your appointment is tomorrow. Are all your documents ready?',
 };

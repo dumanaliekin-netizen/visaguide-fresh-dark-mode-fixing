@@ -10,6 +10,11 @@ class Application {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Map<String, bool> documentChecklist;
+  final DateTime? appointmentDate;
+
+  // Sentinel used by copyWith to distinguish "caller passed null explicitly"
+  // from "caller did not pass the parameter at all".
+  static const Object _unset = Object();
 
   const Application({
     required this.id,
@@ -19,6 +24,7 @@ class Application {
     required this.createdAt,
     required this.updatedAt,
     required this.documentChecklist,
+    this.appointmentDate,
   });
 
   factory Application.fromFirestore(DocumentSnapshot doc) {
@@ -34,6 +40,9 @@ class Application {
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),
       documentChecklist: Map<String, bool>.from(data['documentChecklist'] as Map? ?? {}),
+      appointmentDate: data['appointmentDate'] != null
+          ? (data['appointmentDate'] as Timestamp).toDate()
+          : null,
     );
   }
 
@@ -44,12 +53,15 @@ class Application {
     'createdAt': Timestamp.fromDate(createdAt),
     'updatedAt': Timestamp.fromDate(updatedAt),
     'documentChecklist': documentChecklist,
+    if (appointmentDate != null)
+      'appointmentDate': Timestamp.fromDate(appointmentDate!),
   };
 
   Application copyWith({
     ApplicationStatus? status,
     DateTime? updatedAt,
     Map<String, bool>? documentChecklist,
+    Object? appointmentDate = _unset,
   }) => Application(
     id: id,
     userId: userId,
@@ -58,5 +70,8 @@ class Application {
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     documentChecklist: documentChecklist ?? this.documentChecklist,
+    appointmentDate: identical(appointmentDate, _unset)
+        ? this.appointmentDate
+        : appointmentDate as DateTime?,
   );
 }
