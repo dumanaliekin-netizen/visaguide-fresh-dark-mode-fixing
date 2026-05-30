@@ -77,10 +77,10 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
                 width: 40,
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.shimmer,
+                decoration: BoxDecoration(
+                  color: Theme.of(sheetContext).colorScheme.outlineVariant,
                   borderRadius:
-                      BorderRadius.all(Radius.circular(AppRadius.full)),
+                      const BorderRadius.all(Radius.circular(AppRadius.full)),
                 ),
               ),
               Text(
@@ -89,7 +89,6 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -138,11 +137,11 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
                 width: double.infinity,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
+                    foregroundColor: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.md,
                     ),
-                    side: const BorderSide(color: AppColors.shimmer),
+                    side: BorderSide(color: Theme.of(sheetContext).colorScheme.outline),
                     shape: const RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.all(Radius.circular(AppRadius.md)),
@@ -172,7 +171,6 @@ class _NewApplicationScreenState extends ConsumerState<NewApplicationScreen> {
     final tr = ref.watch(translationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(tr.t('select_visa_type')),
       ),
@@ -253,7 +251,7 @@ class _SectionHeader extends StatelessWidget {
           Text(
             label,
             style: AppTextStyles.labelMedium.copyWith(
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -315,7 +313,7 @@ class _VisaTypeCard extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(Icons.chevron_right, color: AppColors.textHint),
+                Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
             ],
           ),
         ),

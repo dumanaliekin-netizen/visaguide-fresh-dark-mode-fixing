@@ -19,10 +19,8 @@ class DocumentsScreen extends ConsumerWidget {
     final applicationsAsync = ref.watch(applicationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(tr.t('my_uploaded_docs')),
-        backgroundColor: AppColors.surface,
         elevation: 0,
       ),
       body: applicationsAsync.when(
@@ -73,14 +71,14 @@ class _EmptyState extends StatelessWidget {
             Container(
               width: 96,
               height: 96,
-              decoration: const BoxDecoration(
-                color: AppColors.shimmer,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.folder_outlined,
                 size: 48,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -90,7 +88,6 @@ class _EmptyState extends StatelessWidget {
                 fontFamily: 'Poppins',
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -129,7 +126,7 @@ class _AppDocumentsSection extends ConsumerWidget {
     final submissionsAsync = ref.watch(documentSubmissionsProvider(app.id));
 
     return submissionsAsync.when(
-      loading: _shimmerSection,
+      loading: () => _shimmerSection(context),
       error: (_, __) => const SizedBox.shrink(),
       data: (submissions) {
         final uploaded = submissions.entries
@@ -170,7 +167,6 @@ class _AppDocumentsSection extends ConsumerWidget {
                         fontFamily: 'Poppins',
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -179,19 +175,19 @@ class _AppDocumentsSection extends ConsumerWidget {
                       horizontal: AppSpacing.sm,
                       vertical: 3,
                     ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.shimmer,
-                      borderRadius: BorderRadius.all(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: const BorderRadius.all(
                         Radius.circular(AppRadius.full),
                       ),
                     ),
                     child: Text(
                       '${uploaded.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),
                     ),
                   ),
@@ -237,7 +233,7 @@ class _AppDocumentsSection extends ConsumerWidget {
     return '\u{1F30D}';
   }
 
-  Widget _shimmerSection() {
+  Widget _shimmerSection(BuildContext context) {
     return Column(
       children: List.generate(
         2,
@@ -247,9 +243,9 @@ class _AppDocumentsSection extends ConsumerWidget {
             horizontal: AppSpacing.md,
             vertical: AppSpacing.xs,
           ),
-          decoration: const BoxDecoration(
-            color: AppColors.shimmer,
-            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
           ),
         ),
       ),
@@ -289,10 +285,10 @@ class _UploadedDocTile extends StatelessWidget {
         _ => Icons.insert_drive_file_outlined,
       };
 
-  ({Color color, String label, IconData icon}) _statusInfo() =>
+  ({Color color, String label, IconData icon}) _statusInfo(BuildContext context) =>
       switch (submission.status) {
         DocumentStatus.uploaded => (
-            color: AppColors.primary,
+            color: Theme.of(context).colorScheme.primary,
             label: tr.t('document_status_uploaded'),
             icon: Icons.cloud_done_rounded,
           ),
@@ -312,7 +308,7 @@ class _UploadedDocTile extends StatelessWidget {
             icon: Icons.cancel_rounded,
           ),
         _ => (
-            color: AppColors.textHint,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             label: tr.t('document_status_pending'),
             icon: Icons.circle_outlined,
           ),
@@ -320,7 +316,7 @@ class _UploadedDocTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = _statusInfo();
+    final status = _statusInfo(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -328,7 +324,7 @@ class _UploadedDocTile extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       child: Material(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
         elevation: 1,
         shadowColor: AppColors.cardShadow,
@@ -343,14 +339,14 @@ class _UploadedDocTile extends StatelessWidget {
                 Container(
                   width: 36,
                   height: 36,
-                  decoration: const BoxDecoration(
-                    color: AppColors.shimmer,
-                    borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm)),
                   ),
                   child: Icon(
                     _categoryIcon(category),
                     size: 18,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -365,7 +361,6 @@ class _UploadedDocTile extends StatelessWidget {
                           fontFamily: 'Poppins',
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -7,6 +7,7 @@ import 'package:visaguide/data/visa_requirements.dart';
 import 'package:visaguide/features/application/providers/application_provider.dart';
 import 'package:visaguide/features/application/providers/document_provider.dart';
 import 'package:visaguide/shared/providers/language_provider.dart';
+import 'package:visaguide/shared/services/notification_service.dart';
 import 'package:visaguide/shared/widgets/status_badge.dart';
 
 class ApplicationDetailScreen extends ConsumerWidget {
@@ -122,10 +123,8 @@ class ApplicationDetailScreen extends ConsumerWidget {
             : optionalDocs;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
           appBar: AppBar(
             title: Text(visaName),
-            backgroundColor: AppColors.surface,
           ),
           body: CustomScrollView(
             slivers: [
@@ -134,6 +133,13 @@ class ApplicationDetailScreen extends ConsumerWidget {
                   completed: completedCount,
                   total: totalCount,
                   fraction: progressFraction,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: _AppointmentDateCard(
+                  appId: app.id,
+                  appointmentDate: appointmentDate,
+                  unverifiedCount: unverifiedCount,
                 ),
               ),
               SliverToBoxAdapter(
@@ -195,6 +201,157 @@ class ApplicationDetailScreen extends ConsumerWidget {
   }
 }
 
+class _AppointmentDateCard extends ConsumerWidget {
+  const _AppointmentDateCard({
+    required this.appId,
+    required this.appointmentDate,
+    required this.unverifiedCount,
+  });
+
+  final String appId;
+  final DateTime? appointmentDate;
+  final int unverifiedCount;
+
+  Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
+    final tr = ref.read(translationsProvider);
+    final initial =
+        (appointmentDate != null && appointmentDate!.isAfter(DateTime.now()))
+            ? appointmentDate!
+            : DateTime.now().add(const Duration(days: 30));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+      helpText: tr.t('appointment_select_date'),
+    );
+    if (picked == null) return;
+    await ref
+        .read(appointmentDateUpdaterProvider.notifier)
+        .setDate(appId, picked);
+    await NotificationService.scheduleAppointmentReminders(
+        appId, picked, unverifiedCount);
+  }
+
+  Future<void> _clearDate(WidgetRef ref) async {
+    await ref
+        .read(appointmentDateUpdaterProvider.notifier)
+        .setDate(appId, null);
+    await NotificationService.cancelAppointmentReminders(appId);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = ref.watch(translationsProvider);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final daysUntil = appointmentDate?.difference(today).inDays;
+
+    Color countdownColor = AppColors.textHint;
+    String countdownText = tr.t('appointment_add_date_prompt');
+
+    if (appointmentDate != null) {
+      final days = daysUntil!;
+      if (days < 0) {
+        countdownColor = AppColors.textHint;
+        countdownText = tr.t('appointment_passed');
+      } else if (days == 1) {
+        countdownColor = AppColors.error;
+        countdownText = tr.t('appointment_one_day_remaining');
+      } else if (days <= 7) {
+        countdownColor = AppColors.error;
+        countdownText =
+            tr.t('appointment_days_remaining').replaceAll('{n}', '$days');
+      } else if (days <= 30) {
+        countdownColor = AppColors.warning;
+        countdownText =
+            tr.t('appointment_days_remaining').replaceAll('{n}', '$days');
+      } else {
+        countdownColor = AppColors.success;
+        countdownText =
+            tr.t('appointment_days_remaining').replaceAll('{n}', '$days');
+      }
+    }
+
+    final isCritical =
+        daysUntil != null && daysUntil >= 0 && daysUntil <= 7;
+
+    return GestureDetector(
+      onTap: () => _pickDate(context, ref),
+      child: Container(
+        color: Theme.of(context).colorScheme.surface,
+        padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        child: Container(
+          decoration: BoxDecoration(
+            color: appointmentDate == null
+                ? Theme.of(context).colorScheme.surfaceContainerLowest
+                : countdownColor.withAlpha(15),
+            borderRadius:
+                const BorderRadius.all(Radius.circular(AppRadius.md)),
+            border: Border.all(
+              color: appointmentDate == null
+                  ? Theme.of(context).colorScheme.outline
+                  : countdownColor.withAlpha(77),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.calendar_month_outlined,
+                size: 18,
+                color: countdownColor,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      countdownText,
+                      style: AppTextStyles.labelMedium.copyWith(
+                        color: countdownColor,
+                        fontWeight: isCritical
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    if (appointmentDate != null)
+                      Text(
+                        _formatDate(appointmentDate!),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (appointmentDate != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _clearDate(ref),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    child: Icon(Icons.close,
+                        size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                )
+              else
+                Icon(Icons.add_circle_outline,
+                    size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+}
+
 class _UrgencyBanner extends StatelessWidget {
   const _UrgencyBanner({
     required this.daysUntil,
@@ -211,9 +368,10 @@ class _UrgencyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Rule 1: All docs verified
+    final cs = Theme.of(context).colorScheme;
     if (totalCount > 0 && unverifiedCount == 0) {
       return _BannerContainer(
-        backgroundColor: AppColors.successBg,
+        backgroundColor: AppColors.success.withAlpha(30),
         iconColor: AppColors.success,
         textColor: AppColors.success,
         icon: Icons.check_circle_rounded,
@@ -226,9 +384,9 @@ class _UrgencyBanner extends StatelessWidget {
     // Rule 2: Critical — appointment within 10 days with unverified docs
     if (days != null && days <= 10 && days >= 0 && unverifiedCount > 0) {
       return _BannerContainer(
-        backgroundColor: AppColors.errorBg,
-        iconColor: AppColors.error,
-        textColor: AppColors.error,
+        backgroundColor: cs.errorContainer,
+        iconColor: cs.error,
+        textColor: cs.onErrorContainer,
         icon: Icons.warning_amber_rounded,
         label: tr.t('urgency_banner_critical').replaceAll('{n}', unverifiedCount.toString()),
       );
@@ -307,7 +465,7 @@ class _ProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surface,
+      color: Theme.of(context).colorScheme.surface,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.md,
@@ -323,13 +481,13 @@ class _ProgressHeader extends StatelessWidget {
               Text(
                 '$completed / $total',
                 style: AppTextStyles.titleLarge.copyWith(
-                  color: AppColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               Text(
                 '${(fraction * 100).round()}%',
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -341,9 +499,10 @@ class _ProgressHeader extends StatelessWidget {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 8,
-              backgroundColor: AppColors.shimmer,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
         ],
@@ -369,7 +528,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         label,
         style: AppTextStyles.titleMedium.copyWith(
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           letterSpacing: 0.4,
         ),
         textAlign: TextAlign.start,
@@ -406,10 +565,10 @@ class _DocumentTile extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
+        boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 4,
@@ -443,9 +602,9 @@ class _DocumentTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Icon(
+                Icon(
                   Icons.chevron_right,
-                  color: AppColors.textHint,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ],
@@ -478,11 +637,11 @@ class _CategoryIcon extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: const BoxDecoration(
-        color: AppColors.shimmer,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm)),
       ),
-      child: Icon(icon, size: 20, color: AppColors.primary),
+      child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
     );
   }
 }
@@ -505,7 +664,7 @@ class _DocumentStatusBadge extends ConsumerWidget {
           vertical: AppSpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: AppColors.secondary.withAlpha(26),
+          color: Theme.of(context).colorScheme.secondaryContainer,
           borderRadius:
               const BorderRadius.all(Radius.circular(AppRadius.full)),
         ),
@@ -517,17 +676,18 @@ class _DocumentStatusBadge extends ConsumerWidget {
               height: 10,
               child: CircularProgressIndicator(
                 strokeWidth: 1.5,
-                valueColor:
-                    const AlwaysStoppedAnimation<Color>(AppColors.secondary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).colorScheme.secondary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
               tr.t('document_status_pending_verification'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: AppColors.secondary,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
                 letterSpacing: 0.3,
               ),
             ),

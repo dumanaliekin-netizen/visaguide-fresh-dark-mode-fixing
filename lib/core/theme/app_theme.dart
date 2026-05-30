@@ -48,7 +48,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     height: 1.2,
   );
 
@@ -56,7 +55,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     height: 1.2,
   );
 
@@ -64,7 +62,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     height: 1.3,
   );
 
@@ -72,7 +69,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     height: 1.3,
   );
 
@@ -80,7 +76,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     height: 1.3,
   );
 
@@ -88,7 +83,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     height: 1.4,
   );
 
@@ -96,7 +90,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
     height: 1.4,
   );
 
@@ -104,7 +97,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
     height: 1.5,
   );
 
@@ -112,7 +104,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
     height: 1.5,
   );
 
@@ -120,7 +111,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
     height: 1.5,
   );
 
@@ -128,7 +118,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.surface,
     height: 1.4,
     letterSpacing: 0.5,
   );
@@ -137,7 +126,6 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w500,
-    color: AppColors.textSecondary,
     height: 1.4,
     letterSpacing: 0.4,
   );
@@ -146,13 +134,12 @@ abstract final class AppTextStyles {
     fontFamily: _fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w400,
-    color: AppColors.textHint,
     height: 1.4,
   );
 }
 
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.primary,
@@ -347,6 +334,219 @@ abstract final class AppTheme {
         backgroundColor: AppColors.surface,
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textHint,
+        elevation: 8,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: Color(0xFF5C9CE6),
+      onPrimary: Color(0xFF003071),
+      primaryContainer: Color(0xFF1565C0),
+      onPrimaryContainer: Color(0xFFD4E3FF),
+      secondary: Color(0xFF4DB6AC),
+      onSecondary: Color(0xFF003732),
+      secondaryContainer: Color(0xFF004D40),
+      onSecondaryContainer: Color(0xFFB2DFDB),
+      error: Color(0xFFEF5350),
+      onError: Color(0xFF5A0000),
+      errorContainer: Color(0xFF8B0000),
+      onErrorContainer: Color(0xFFFFDAD6),
+      surface: Color(0xFF1E1E1E),
+      onSurface: Color(0xFFE0E0E0),
+      onSurfaceVariant: Color(0xFFB0B0B0),
+      outline: Color(0xFF2C2C2C),
+      outlineVariant: Color(0xFF404040),
+      shadow: Color(0xFF000000),
+      scrim: Color(0xFF000000),
+      inverseSurface: Color(0xFFE0E0E0),
+      onInverseSurface: Color(0xFF1A1A2E),
+      inversePrimary: Color(0xFF1565C0),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: const Color(0xFF121212),
+      textTheme: GoogleFonts.poppinsTextTheme().apply(
+        bodyColor: const Color(0xFFE0E0E0),
+        displayColor: const Color(0xFFE0E0E0),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF1E1E1E),
+        foregroundColor: Color(0xFFE0E0E0),
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        shadowColor: Color(0xFF000000),
+        titleTextStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF5C9CE6),
+        ),
+        iconTheme: IconThemeData(color: Color(0xFFE0E0E0)),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Color(0xFF5C9CE6),
+          foregroundColor: Color(0xFF003071),
+          minimumSize: const Size(double.infinity, 52),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          ),
+          elevation: 0,
+          textStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Color(0xFF5C9CE6),
+          minimumSize: const Size(double.infinity, 52),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          ),
+          side: const BorderSide(color: Color(0xFF5C9CE6), width: 1.5),
+          textStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.5,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: Color(0xFF5C9CE6),
+          textStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        filled: true,
+        fillColor: Color(0xFF2A2A2A),
+        hintStyle: TextStyle(
+          fontFamily: 'Poppins',
+          color: Color(0xFF757575),
+          fontSize: 14,
+        ),
+        labelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          color: Color(0xFFB0B0B0),
+          fontSize: 14,
+        ),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderSide: BorderSide(color: Color(0xFF2C2C2C)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderSide: BorderSide(color: Color(0xFF2C2C2C)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderSide: BorderSide(color: Color(0xFF5C9CE6), width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderSide: BorderSide(color: Color(0xFFEF5350)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderSide: BorderSide(color: Color(0xFFEF5350), width: 2),
+        ),
+      ),
+      cardTheme: const CardThemeData(
+        color: Color(0xFF1E1E1E),
+        elevation: 2,
+        shadowColor: Color(0xFF000000),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFF2C2C2C),
+        thickness: 1,
+        space: 1,
+      ),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        titleTextStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFE0E0E0),
+        ),
+        subtitleTextStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 13,
+          color: Color(0xFFB0B0B0),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        backgroundColor: Color(0xFF2A2A2A),
+        labelStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF5C9CE6),
+        ),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.full)),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: Color(0xFF2A2A2A),
+        contentTextStyle: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          color: Color(0xFFE0E0E0),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: Color(0xFF1E1E1E),
+        selectedItemColor: Color(0xFF5C9CE6),
+        unselectedItemColor: Color(0xFF757575),
         elevation: 8,
         type: BottomNavigationBarType.fixed,
         selectedLabelStyle: TextStyle(

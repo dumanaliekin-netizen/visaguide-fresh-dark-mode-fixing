@@ -60,6 +60,13 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>VisaGuide needs local network access for wireless debugging.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dartobservatory._tcp</string>
+		<string>_dart._tcp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>VisaGuide needs camera access to take photos of your documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

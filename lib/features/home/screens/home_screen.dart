@@ -44,7 +44,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final applicationsAsync = ref.watch(applicationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
           _HeroBanner(tr: tr, user: user),
@@ -291,7 +290,6 @@ class _VisaTypeSectionState extends ConsumerState<_VisaTypeSection> {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
                 ),
               ),
               TextButton(
@@ -302,7 +300,6 @@ class _VisaTypeSectionState extends ConsumerState<_VisaTypeSection> {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -392,7 +389,7 @@ class _VisaCard extends StatelessWidget {
         width: 158,
         margin: const EdgeInsets.only(right: AppSpacing.sm),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
           boxShadow: const [
             BoxShadow(
@@ -427,7 +424,6 @@ class _VisaCard extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
                       height: 1.3,
                     ),
                     maxLines: 2,
@@ -436,10 +432,10 @@ class _VisaCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.3,
                     ),
                     maxLines: 1,
@@ -523,7 +519,6 @@ class _MyApplicationSection extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
                 ),
               ),
               TextButton(
@@ -534,7 +529,6 @@ class _MyApplicationSection extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -589,9 +583,9 @@ class _ShimmerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 120,
-      decoration: const BoxDecoration(
-        color: AppColors.shimmer,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
       ),
     );
   }
@@ -606,16 +600,16 @@ class _ErrorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.errorBg,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
       ),
       child: Text(
         message,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 13,
-          color: AppColors.error,
+          color: Theme.of(context).colorScheme.onErrorContainer,
         ),
         textAlign: TextAlign.start,
       ),
@@ -632,25 +626,25 @@ class _EmptyApplicationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.infoBg,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.flight_takeoff_rounded,
-            color: AppColors.primary,
+            color: Theme.of(context).colorScheme.primary,
             size: 40,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             tr.t('no_active_applications'),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: Theme.of(context).colorScheme.onPrimaryContainer,
             ),
             textAlign: TextAlign.center,
           ),
@@ -658,8 +652,8 @@ class _EmptyApplicationCard extends StatelessWidget {
           TextButton(
             onPressed: () => context.push('/application/new'),
             style: TextButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.surface,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
@@ -716,10 +710,10 @@ class _ApplicationCard extends ConsumerWidget {
       onTap: () => context.push('/application/${app.id}'),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
-          boxShadow: [
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+          boxShadow: const [
             BoxShadow(
               color: Color(0x14000000),
               blurRadius: 8,
@@ -744,7 +738,6 @@ class _ApplicationCard extends ConsumerWidget {
                       fontFamily: 'Poppins',
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
                     ),
                     textAlign: TextAlign.start,
                   ),
@@ -759,20 +752,20 @@ class _ApplicationCard extends ConsumerWidget {
                 children: [
                   Text(
                     tr.t('overall_progress'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Text(
                     '${(progress * 100).round()}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
@@ -785,19 +778,19 @@ class _ApplicationCard extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 8,
-                  backgroundColor: AppColors.shimmer,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.primary,
+                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '$completed / $total ${tr.t('documents_required')}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 11,
-                  color: AppColors.textHint,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.start,
               ),
@@ -910,11 +903,11 @@ class _AddAppointmentPrompt extends StatelessWidget {
       },
       child: Text(
         tr.t('appointment_add_date_prompt'),
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 11,
           fontStyle: FontStyle.italic,
-          color: AppColors.textHint,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         textAlign: TextAlign.start,
       ),
@@ -928,10 +921,10 @@ class _StatusChip extends StatelessWidget {
   final ApplicationStatus status;
   final Map<String, String> tr;
 
-  Color get _color => switch (status) {
-        ApplicationStatus.draft => AppColors.textSecondary,
+  Color _color(BuildContext context) => switch (status) {
+        ApplicationStatus.draft => Theme.of(context).colorScheme.onSurfaceVariant,
         ApplicationStatus.inProgress => AppColors.warning,
-        ApplicationStatus.submitted => AppColors.primary,
+        ApplicationStatus.submitted => Theme.of(context).colorScheme.primary,
         ApplicationStatus.approved => AppColors.success,
         ApplicationStatus.rejected => AppColors.error,
       };
@@ -946,15 +939,16 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = _color(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: 3,
       ),
       decoration: BoxDecoration(
-        color: _color.withAlpha(25),
+        color: color.withAlpha(25),
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.full)),
-        border: Border.all(color: _color.withAlpha(80)),
+        border: Border.all(color: color.withAlpha(80)),
       ),
       child: Text(
         _label(),
@@ -962,7 +956,7 @@ class _StatusChip extends StatelessWidget {
           fontFamily: 'Poppins',
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: _color,
+          color: color,
         ),
       ),
     );
@@ -1032,7 +1026,6 @@ class _DocumentChecklistSection extends StatelessWidget {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
                 ),
               ),
               TextButton(
@@ -1043,7 +1036,6 @@ class _DocumentChecklistSection extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -1057,9 +1049,9 @@ class _DocumentChecklistSection extends StatelessWidget {
                 (i) => Container(
                   height: 68,
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  decoration: const BoxDecoration(
-                    color: AppColors.shimmer,
-                    borderRadius: BorderRadius.all(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: const BorderRadius.all(
                       Radius.circular(AppRadius.md),
                     ),
                   ),
@@ -1113,11 +1105,11 @@ class _DocItem extends StatelessWidget {
     };
   }
 
-  ({Color color, IconData icon, String label}) _statusInfo() {
+  ({Color color, IconData icon, String label}) _statusInfo(BuildContext context) {
     final status = submission?.status;
     return switch (status) {
       DocumentStatus.uploaded => (
-          color: AppColors.primary,
+          color: Theme.of(context).colorScheme.primary,
           icon: Icons.circle,
           label: tr.t('document_status_uploaded'),
         ),
@@ -1137,7 +1129,7 @@ class _DocItem extends StatelessWidget {
           label: tr.t('document_status_rejected'),
         ),
       _ => (
-          color: AppColors.textHint,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           icon: Icons.circle,
           label: tr.t('document_status_pending'),
         ),
@@ -1146,7 +1138,7 @@ class _DocItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = _statusInfo();
+    final info = _statusInfo(context);
 
     return GestureDetector(
       onTap: () => context.push('/application/$appId/document/${doc.id}'),
@@ -1156,10 +1148,10 @@ class _DocItem extends StatelessWidget {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-          boxShadow: [
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
+          boxShadow: const [
             BoxShadow(
               color: AppColors.cardShadow,
               blurRadius: 6,
@@ -1172,11 +1164,11 @@ class _DocItem extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.shimmer,
-                borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm)),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 20),
+              child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -1189,7 +1181,6 @@ class _DocItem extends StatelessWidget {
                       fontFamily: 'Poppins',
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1244,7 +1235,7 @@ class _PageDots extends StatelessWidget {
           width: i == current ? 20 : 6,
           height: 6,
           decoration: BoxDecoration(
-            color: i == current ? AppColors.primary : AppColors.shimmer,
+            color: i == current ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
             borderRadius: const BorderRadius.all(
               Radius.circular(AppRadius.full),
             ),

@@ -4,6 +4,7 @@ import 'package:visaguide/core/router/app_router.dart';
 import 'package:visaguide/core/theme/app_theme.dart';
 import 'package:visaguide/features/home/providers/home_provider.dart';
 import 'package:visaguide/shared/providers/notification_provider.dart';
+import 'package:visaguide/shared/providers/theme_provider.dart';
 import 'package:visaguide/shared/services/notification_service.dart';
 
 class VisaGuideApp extends ConsumerWidget {
@@ -29,7 +30,9 @@ class VisaGuideApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'VisaGuide',
-      theme: AppTheme.light,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );

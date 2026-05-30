@@ -79,10 +79,10 @@ class _SchengenCountrySelectScreenState
                 width: 40,
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.shimmer,
+                decoration: BoxDecoration(
+                  color: Theme.of(sheetContext).colorScheme.outlineVariant,
                   borderRadius:
-                      BorderRadius.all(Radius.circular(AppRadius.full)),
+                      const BorderRadius.all(Radius.circular(AppRadius.full)),
                 ),
               ),
               Text(
@@ -91,7 +91,6 @@ class _SchengenCountrySelectScreenState
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -140,11 +139,11 @@ class _SchengenCountrySelectScreenState
                 width: double.infinity,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
+                    foregroundColor: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.md,
                     ),
-                    side: const BorderSide(color: AppColors.shimmer),
+                    side: BorderSide(color: Theme.of(sheetContext).colorScheme.outline),
                     shape: const RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.all(Radius.circular(AppRadius.md)),
@@ -191,7 +190,6 @@ class _SchengenCountrySelectScreenState
       );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(tr.t('select_schengen_country')),
       ),
@@ -217,7 +215,7 @@ class _SchengenCountrySelectScreenState
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.chevron_right, color: AppColors.textHint),
+                : Icon(Icons.chevron_right, color: Theme.of(context).colorScheme.onSurfaceVariant),
             onTap: isLoading
                 ? null
                 : () => _askForAppointmentAndCreate(req.visaTypeId),

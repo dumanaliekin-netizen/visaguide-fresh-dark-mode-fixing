@@ -97,14 +97,12 @@ class DocumentDetailScreen extends ConsumerWidget {
         final submission = submissions[docId];
 
         return Scaffold(
-          backgroundColor: AppColors.background,
           appBar: AppBar(
             title: Text(
               docName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            backgroundColor: AppColors.surface,
           ),
           body: Stack(
             children: [
@@ -173,10 +171,10 @@ class _DocumentHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+        boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 4,
@@ -210,8 +208,12 @@ class _RequiredBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isRequired ? AppColors.primary : AppColors.textSecondary;
-    final bgColor = isRequired ? AppColors.shimmer : AppColors.subtleBg;
+    final color = isRequired
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    final bgColor = isRequired
+        ? Theme.of(context).colorScheme.primaryContainer
+        : Theme.of(context).colorScheme.surfaceContainerHigh;
     final label = isRequired
         ? tr.t('documents_required')
         : tr.t('documents_optional');
@@ -254,10 +256,10 @@ class _DescriptionCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+        boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 4,
@@ -268,7 +270,7 @@ class _DescriptionCard extends StatelessWidget {
       child: Text(
         description,
         style: AppTextStyles.bodyMedium.copyWith(
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           height: 1.6,
         ),
         textAlign: TextAlign.start,
@@ -415,8 +417,8 @@ class _DocumentActionsState extends ConsumerState<_DocumentActions> {
               icon: const Icon(Icons.visibility_outlined, size: 16),
               label: Text(widget.tr.t('view_document')),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
+                foregroundColor: Theme.of(context).colorScheme.primary,
+                side: BorderSide(color: Theme.of(context).colorScheme.primary),
                 padding:
                     const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 textStyle: AppTextStyles.labelMedium,
@@ -463,10 +465,10 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+        boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 4,
@@ -535,10 +537,10 @@ class _ThumbnailImage extends StatelessWidget {
         errorBuilder: (_, __, ___) => Container(
           width: 60,
           height: 60,
-          color: AppColors.shimmer,
-          child: const Icon(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Icon(
             Icons.broken_image_outlined,
-            color: AppColors.textHint,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -554,34 +556,35 @@ class _InlineStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final (color, bgColor, icon, key) = switch (status) {
       DocumentStatus.pending => (
-          AppColors.textHint,
-          AppColors.subtleBg,
+          cs.onSurfaceVariant,
+          cs.surfaceContainerHigh,
           Icons.schedule,
           'document_status_pending',
         ),
       DocumentStatus.uploaded => (
-          AppColors.secondary,
-          AppColors.infoBg,
+          cs.onSecondaryContainer,
+          cs.secondaryContainer,
           Icons.cloud_done_outlined,
           'document_status_uploaded',
         ),
       DocumentStatus.pendingVerification => (
-          AppColors.secondary,
-          AppColors.infoBg,
+          cs.onSecondaryContainer,
+          cs.secondaryContainer,
           Icons.hourglass_empty,
           'document_status_pending_verification',
         ),
       DocumentStatus.verified => (
           AppColors.success,
-          AppColors.successBg,
+          AppColors.success.withAlpha(30),
           Icons.check_circle_outline,
           'document_status_verified',
         ),
       DocumentStatus.rejected => (
-          AppColors.error,
-          AppColors.errorBg,
+          cs.onErrorContainer,
+          cs.errorContainer,
           Icons.cancel_outlined,
           'document_status_rejected',
         ),
@@ -629,20 +632,21 @@ class _VerifyingIndicator extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: AppColors.secondary.withAlpha(26),
+        color: Theme.of(context).colorScheme.secondaryContainer,
         borderRadius:
             const BorderRadius.all(Radius.circular(AppRadius.full)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 10,
             height: 10,
             child: CircularProgressIndicator(
               strokeWidth: 1.5,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(AppColors.secondary),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                Theme.of(context).colorScheme.onSecondaryContainer,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -650,7 +654,7 @@ class _VerifyingIndicator extends StatelessWidget {
             label,
             style: AppTextStyles.caption.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.secondary,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
               letterSpacing: 0.3,
             ),
           ),
@@ -689,17 +693,18 @@ class _VerificationResultCard extends StatelessWidget {
             .toList() ??
         const <String>[];
 
-    final headerColor = isValid ? AppColors.success : AppColors.error;
-    final headerBg = isValid ? AppColors.successBg : AppColors.errorBg;
+    final cs = Theme.of(context).colorScheme;
+    final headerColor = isValid ? AppColors.success : cs.error;
+    final headerBg = isValid ? AppColors.success.withAlpha(30) : cs.errorContainer;
     final headerIcon = isValid ? Icons.check_circle : Icons.cancel;
     final headerLabel =
         isValid ? tr.t('verification_valid') : tr.t('verification_invalid');
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+        boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
             blurRadius: 4,
@@ -742,7 +747,7 @@ class _VerificationResultCard extends StatelessWidget {
                   Text(
                     tr.t('verification_confidence'),
                     style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const Spacer(),
@@ -766,7 +771,7 @@ class _VerificationResultCard extends StatelessWidget {
               child: Text(
                 tr.t('verification_issues'),
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.error,
+                  color: Theme.of(context).colorScheme.error,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.start,
@@ -783,18 +788,16 @@ class _VerificationResultCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline,
                       size: 14,
-                      color: AppColors.error,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         issue,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.bodySmall,
                         textAlign: TextAlign.start,
                       ),
                     ),
@@ -814,7 +817,7 @@ class _VerificationResultCard extends StatelessWidget {
               child: Text(
                 tr.t('verification_suggestions'),
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.secondary,
+                  color: Theme.of(context).colorScheme.secondary,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.start,
@@ -831,18 +834,16 @@ class _VerificationResultCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lightbulb_outline,
                       size: 14,
-                      color: AppColors.secondary,
+                      color: Theme.of(context).colorScheme.secondary,
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         suggestion,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.bodySmall,
                         textAlign: TextAlign.start,
                       ),
                     ),
@@ -1084,7 +1085,6 @@ class _UploadButtonState extends ConsumerState<_UploadButton> {
   void _showPickerSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.xl),
@@ -1100,16 +1100,16 @@ class _UploadButtonState extends ConsumerState<_UploadButton> {
                 width: 40,
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.divider,
+                decoration: BoxDecoration(
+                  color: Theme.of(sheetContext).colorScheme.outlineVariant,
                   borderRadius:
-                      BorderRadius.all(Radius.circular(AppRadius.full)),
+                      const BorderRadius.all(Radius.circular(AppRadius.full)),
                 ),
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.camera_alt_outlined,
-                  color: AppColors.primary,
+                  color: Theme.of(sheetContext).colorScheme.primary,
                 ),
                 title: Text(
                   widget.tr.t('take_photo'),
@@ -1121,9 +1121,9 @@ class _UploadButtonState extends ConsumerState<_UploadButton> {
                 },
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.photo_library_outlined,
-                  color: AppColors.primary,
+                  color: Theme.of(sheetContext).colorScheme.primary,
                 ),
                 title: Text(
                   widget.tr.t('choose_from_gallery'),
@@ -1135,9 +1135,9 @@ class _UploadButtonState extends ConsumerState<_UploadButton> {
                 },
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.folder_outlined,
-                  color: AppColors.primary,
+                  color: Theme.of(sheetContext).colorScheme.primary,
                 ),
                 title: Text(
                   widget.tr.t('choose_from_documents'),
@@ -1165,27 +1165,28 @@ class _UploadButtonState extends ConsumerState<_UploadButton> {
     return ElevatedButton.icon(
       onPressed: isDisabled ? null : _showPickerSheet,
       icon: _isUploading
-          ? const SizedBox(
+          ? SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(AppColors.surface),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).colorScheme.onPrimary,
+                ),
               ),
             )
           : const Icon(Icons.upload_outlined),
       label: Text(widget.tr.t('upload_document')),
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.surface,
-        disabledBackgroundColor: AppColors.textHint,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        disabledBackgroundColor: Theme.of(context).colorScheme.onSurface.withAlpha(31),
         minimumSize: const Size(double.infinity, 52),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
         ),
         elevation: 2,
-        shadowColor: AppColors.primary,
+        shadowColor: Theme.of(context).colorScheme.primary,
       ),
     );
   }

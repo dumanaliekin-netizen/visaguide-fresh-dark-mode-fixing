@@ -66,7 +66,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Text(
                     t.t('email'),
                     style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -150,7 +150,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Text(
                   t.t('sign_in_subtitle'),
                   style: AppTextStyles.headlineSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   textAlign: TextAlign.start,
                 ),

@@ -17,10 +17,8 @@ class AllApplicationsScreen extends ConsumerWidget {
     final applicationsAsync = ref.watch(applicationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(tr.t('all_applications_title')),
-        backgroundColor: AppColors.surface,
         elevation: 0,
       ),
       body: applicationsAsync.when(
@@ -41,8 +39,8 @@ class AllApplicationsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/application/new'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.surface,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         icon: const Icon(Icons.add),
         label: Text(tr.t('new_application')),
       ),
@@ -66,14 +64,14 @@ class _EmptyState extends StatelessWidget {
             Container(
               width: 96,
               height: 96,
-              decoration: const BoxDecoration(
-                color: AppColors.shimmer,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.description_outlined,
                 size: 64,
-                color: AppColors.primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -83,17 +81,16 @@ class _EmptyState extends StatelessWidget {
                 fontFamily: 'Poppins',
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               tr.t('home_start_new'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
@@ -152,7 +149,6 @@ class _ApplicationCard extends ConsumerWidget {
     final pct = (progress * 100).round();
 
     return Card(
-      color: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
       ),
@@ -177,8 +173,8 @@ class _ApplicationCard extends ConsumerWidget {
                   Container(
                     width: 48,
                     height: 48,
-                    decoration: const BoxDecoration(
-                      color: AppColors.shimmer,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -198,16 +194,15 @@ class _ApplicationCard extends ConsumerWidget {
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
-                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _formatDate(application.updatedAt),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -216,9 +211,9 @@ class _ApplicationCard extends ConsumerWidget {
                   _StatusChip(status: application.status, tr: tr),
                   PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.more_vert,
-                      color: AppColors.textHint,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       size: 20,
                     ),
                     onSelected: (value) {
@@ -253,19 +248,19 @@ class _ApplicationCard extends ConsumerWidget {
                   children: [
                     Text(
                       tr.t('overall_progress'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
                       '$pct%',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -278,19 +273,19 @@ class _ApplicationCard extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 8,
-                    backgroundColor: AppColors.shimmer,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '$completed / $total',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 11,
-                    color: AppColors.textHint,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -361,17 +356,26 @@ class _StatusChip extends StatelessWidget {
   final ApplicationStatus status;
   final Map<String, String> tr;
 
+  Color _color(BuildContext context) => switch (status) {
+        ApplicationStatus.draft => Theme.of(context).colorScheme.onSurfaceVariant,
+        ApplicationStatus.inProgress => AppColors.warning,
+        ApplicationStatus.submitted => Theme.of(context).colorScheme.primary,
+        ApplicationStatus.approved => AppColors.success,
+        ApplicationStatus.rejected => AppColors.error,
+      };
+
   @override
   Widget build(BuildContext context) {
+    final color = _color(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
         vertical: 3,
       ),
       decoration: BoxDecoration(
-        color: _color.withAlpha(25),
+        color: color.withAlpha(25),
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.full)),
-        border: Border.all(color: _color.withAlpha(80)),
+        border: Border.all(color: color.withAlpha(80)),
       ),
       child: Text(
         _label(tr),
@@ -379,19 +383,11 @@ class _StatusChip extends StatelessWidget {
           fontFamily: 'Poppins',
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: _color,
+          color: color,
         ),
       ),
     );
   }
-
-  Color get _color => switch (status) {
-        ApplicationStatus.draft => AppColors.textSecondary,
-        ApplicationStatus.inProgress => AppColors.warning,
-        ApplicationStatus.submitted => AppColors.primary,
-        ApplicationStatus.approved => AppColors.success,
-        ApplicationStatus.rejected => AppColors.error,
-      };
 
   String _label(Map<String, String> tr) => switch (status) {
         ApplicationStatus.draft => tr.t('status_draft'),
