@@ -5,6 +5,7 @@ import 'package:visaguide/app.dart';
 import 'package:visaguide/firebase_options.dart';
 import 'package:visaguide/shared/providers/language_provider.dart';
 import 'package:visaguide/shared/providers/notification_provider.dart';
+import 'package:visaguide/shared/providers/theme_provider.dart';
 import 'package:visaguide/shared/services/notification_service.dart';
 
 void main() async {
@@ -14,6 +15,7 @@ void main() async {
 
   final container = ProviderContainer();
   await container.read(languageProvider.notifier).loadSaved();
+  await container.read(themeModeProvider.notifier).loadSaved();
   await container.read(notificationsEnabledProvider.notifier).load();
   await container.read(passportExpiryProvider.notifier).load();
 
